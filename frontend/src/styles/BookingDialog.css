@@ -69,6 +69,17 @@
   font-weight: 600;
 }
 
+.dialog-warning {
+  margin: 4px 0 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-error-border);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .dialog-success {
   margin: 0 0 12px;
   color: var(--color-success-text);
