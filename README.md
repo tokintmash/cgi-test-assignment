@@ -7,7 +7,7 @@ The project was done almost entirely using AI-agent orchestration appraoch. See 
 
 - **Interactive floor plan** — SVG-based top-down restaurant view with color-coded table status
 - **Smart recommendations** — tables ranked by capacity efficiency, preference match, zone fit, and weather conditions
-- **Weather-aware scoring** — real-time weather from Open-Meteo penalizes outdoor terrace tables in cold or windy conditions; at ≤5°C terrace tables are excluded entirely
+- **Weather-aware scoring** — real-time weather from Open-Meteo penalizes outdoor terrace tables in cold or windy conditions; at ≤5°C terrace tables are excluded entirely. Weather is currently fetched for a fixed hardcoded location (Tallinn coordinates), with no user/device location detection.
 - **Transparent scoring** — see *why* each table is recommended with per-factor score breakdown
 - **Preference support** — window seat, privacy, accessibility, children's play area proximity
 - **Table combinations** — when no single table fits a large party, the system suggests adjacent table pairs
@@ -91,7 +91,7 @@ When a user searches for a table, the system:
    - **Capacity efficiency (35%)** — prefers tables whose size closely matches the party (avoids seating 2 people at an 8-top)
    - **Preference match (30%)** — fraction of requested preferences the table supports
    - **Zone match (10%)** — bonus if the table is in the preferred zone
-   - **Weather penalty (20%)** — penalizes Terrace tables in cold or windy weather; the harsher of the two sub-penalties applies. At the maximum penalty (-1.0) terrace tables are excluded entirely.
+   - **Weather penalty (20%)** — penalizes Terrace tables in cold or windy weather; the harsher of the two sub-penalties applies. At the maximum penalty (-1.0) terrace tables are excluded entirely. Weather currently comes from a fixed hardcoded Open-Meteo location rather than the user's current location.
 
      | Temperature | Penalty |
      |---|---|
@@ -118,7 +118,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed design documentation.
 | `POST` | `/api/reservations` | Book a table (with overlap validation) |
 | `DELETE` | `/api/reservations/{id}` | Cancel a reservation |
 | `POST` | `/api/reservations/reset` | Regenerate random reservations |
-| `GET` | `/api/weather` | Current weather (Open-Meteo, cached 10 min) |
+| `GET` | `/api/weather` | Current weather for a fixed hardcoded Open-Meteo location (cached 10 min) |
 
 ## 🐳 Docker
 
