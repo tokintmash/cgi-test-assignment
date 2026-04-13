@@ -35,20 +35,39 @@ public class ReservationService {
             throw new IllegalArgumentException("At least one table ID is required");
         }
 
+        var tables = ids.stream()
+                .map(id -> tableRepository.findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException("Table not found: " + id)))
+                .toList();
+
+        int totalCapacity = tables.stream()
+                .mapToInt(table -> table.getCapacity())
+                .sum();
+        if (request.partySize() > totalCapacity) {
+            throw new IllegalArgumentException(
+                    "Party size %d exceeds selected seating capacity %d".formatted(
+                            request.partySize(),
+                            totalCapacity
+                    )
+            );
+        }
+
         var endTime = request.startTime().plusMinutes(request.duration());
         var reservations = new ArrayList<Reservation>();
 
-        for (Long id : ids) {
-            tableRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Table not found: " + id));
-
-            var overlaps = reservationRepository.findOverlapping(id, request.date(), request.startTime(), endTime);
+        for (var table : tables) {
+            var overlaps = reservationRepository.findOverlapping(
+                    table.getId(),
+                    request.date(),
+                    request.startTime(),
+                    endTime
+            );
             if (!overlaps.isEmpty()) {
                 throw new IllegalStateException("Table is already reserved for this time slot");
             }
 
             reservations.add(new Reservation(
-                    id,
+                    table.getId(),
                     request.date(),
                     request.startTime(),
                     endTime,

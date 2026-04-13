@@ -91,6 +91,32 @@ class ReservationControllerTest {
     }
 
     @Test
+    void createReservation_withPartyLargerThanTableCapacity_returns400() throws Exception {
+        ReservationRequest request = new ReservationRequest(
+                1L, null, FUTURE_DATE, LocalTime.of(12, 0), 120, 3, "Jane Doe"
+        );
+
+        mockMvc.perform(post("/api/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Party size 3 exceeds selected seating capacity 2"));
+    }
+
+    @Test
+    void createReservation_withPartyLargerThanCombinedCapacity_returns400() throws Exception {
+        ReservationRequest request = new ReservationRequest(
+                null, java.util.List.of(1L, 2L), FUTURE_DATE, LocalTime.of(12, 0), 120, 5, "Jane Doe"
+        );
+
+        mockMvc.perform(post("/api/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Party size 5 exceeds selected seating capacity 4"));
+    }
+
+    @Test
     void resetReservations_returns200WithMessage() throws Exception {
         mockMvc.perform(post("/api/reservations/reset"))
                 .andExpect(status().isOk())

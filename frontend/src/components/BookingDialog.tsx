@@ -33,8 +33,14 @@ export function BookingDialog({
     return null
   }
 
+  const seatCapacity = combination ? combination.combinedCapacity : (table?.capacity ?? 0)
+  const isOverCapacity = criteria.partySize > seatCapacity
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isOverCapacity) {
+      return
+    }
     onConfirm({
       guestName: guestName.trim(),
       duration,
@@ -93,6 +99,12 @@ export function BookingDialog({
               </>
             ) : null}
 
+            {isOverCapacity && (
+              <p className="dialog-warning" role="alert">
+                Party of {criteria.partySize} exceeds the selected seating capacity of {seatCapacity}. Please choose a larger table.
+              </p>
+            )}
+
             <form onSubmit={handleSubmit} className="booking-form">
               <label>
                 Guest name
@@ -124,7 +136,7 @@ export function BookingDialog({
                 <button type="button" className="ghost-button" onClick={onClose} disabled={isSubmitting}>
                   Cancel
                 </button>
-                <button type="submit" className="primary-button" disabled={isSubmitting}>
+                <button type="submit" className="primary-button" disabled={isSubmitting || isOverCapacity}>
                   {isSubmitting ? 'Booking...' : 'Confirm reservation'}
                 </button>
               </div>
