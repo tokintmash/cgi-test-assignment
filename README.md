@@ -82,8 +82,12 @@ When a user searches for a table, the system:
 
 1. Filters out tables that are reserved during the requested time window
 2. Filters by minimum capacity for the party size
-3. Filters by zone if one is requested
-4. Scores each remaining table on five factors:
+3. Applies an oversize cap to avoid wasteful recommendations:
+   - party of `1-2` -> recommend at most `4-seat` tables
+   - party of `3-4` -> recommend at most `6-seat` tables
+   - party of `5+` -> no upper capacity cap
+4. Filters by zone if one is requested
+5. Scores each remaining table on five factors:
    - **Capacity efficiency (35%)** — prefers tables whose size closely matches the party (avoids seating 2 people at an 8-top)
    - **Preference match (30%)** — fraction of requested preferences the table supports
    - **Zone match (10%)** — bonus if the table is in the preferred zone
@@ -101,7 +105,7 @@ When a user searches for a table, the system:
      | 5.6–11.1 m/s | linear (e.g. 8.3 m/s → -0.5) |
      | ≥ 11.1 m/s | -1.0 (excluded) |
    - **Base score (5%)** — ensures all valid tables get a minimum score
-5. Returns the top-ranked tables with a per-factor score breakdown
+6. Returns the top-ranked tables with a per-factor score breakdown
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed design documentation.
 
